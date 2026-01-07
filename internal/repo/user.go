@@ -2,8 +2,9 @@ package repo
 
 import (
 	"context"
-	"database/sql"
 	"todo-list/internal/domain"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func (db *todoRepo) RegisterUser(ctx context.Context, user *domain.Register) (uint, error) {
@@ -38,8 +39,8 @@ func (db *todoRepo) GetUserByEmail(ctx context.Context, email string) (*domain.U
 	err := db.pool.QueryRow(ctx, query, email).
 		Scan(&user.ID, &user.Username, &user.Email, &user.Password, &user.CreatedAt)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil, nil // пользователя нет
+		if err == pgx.ErrNoRows {
+			return nil, domain.ErrNotFoundOrNotOwned
 		}
 		return nil, err
 	}

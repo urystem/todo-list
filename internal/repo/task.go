@@ -3,10 +3,8 @@ package repo
 import (
 	"context"
 	"database/sql"
-	"fmt"
 	"todo-list/internal/domain"
 )
-
 
 func (db *todoRepo) CreateTask(ctx context.Context, userID uint, task *domain.TaskReq) (uint, error) {
 	var taskID uint
@@ -65,23 +63,44 @@ func (db *todoRepo) GetTasksByUser(ctx context.Context, userID uint) ([]*domain.
 }
 
 func (db *todoRepo) UpdateTaskStatus(ctx context.Context, userID, taskID uint, status string) error {
+	tx, err := db.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+
+	defer tx.Rollback(ctx)
+
+	var oldStatus string
+	err = tx.QueryRow(ctx,
+		`SELECT status FROM tasks WHERE id = $1`,
+		taskID).Scan(&oldStatus)
+	if err != nil {
+		return err
+	}
+
+	if oldStatus == "done" ||
+		oldStatus == status ||
+		(oldStatus == "new" && status == "done") {
+		return domain.ErrWrongStatus
+	}
+
 	const query = `
 		UPDATE tasks
 		SET status = $1
 		WHERE id = $2 AND user_id = $3
 	`
 
-	res, err := db.pool.Exec(ctx, query, status, taskID, userID)
+	res, err := tx.Exec(ctx, query, status, taskID, userID)
 	if err != nil {
 		return err
 	}
 
 	rowsAffected := res.RowsAffected()
 	if rowsAffected == 0 {
-		return fmt.Errorf("task not found or not owned by user")
+		return domain.ErrNotFoundOrNotOwned
 	}
 
-	return nil
+	return tx.Commit(ctx)
 }
 
 func (db *todoRepo) DeleteTask(ctx context.Context, userID, taskID uint) error {
@@ -97,7 +116,7 @@ func (db *todoRepo) DeleteTask(ctx context.Context, userID, taskID uint) error {
 
 	rowsAffected := res.RowsAffected()
 	if rowsAffected == 0 {
-		return fmt.Errorf("task not found or not owned by user")
+		return domain.ErrNotFoundOrNotOwned
 	}
 	return nil
 }

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"todo-list/internal/domain"
 	"todo-list/pkg"
@@ -61,7 +62,11 @@ func (h *handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	user, err := h.use.Login(r.Context(), login)
 	if err != nil {
-		errorWrite(w, http.StatusInternalServerError, err)
+		if errors.Is(err, domain.ErrNotFoundOrNotOwned) {
+			errorWrite(w, http.StatusNotFound, err)
+		} else {
+			errorWrite(w, http.StatusInternalServerError, err)
+		}
 		return
 	}
 

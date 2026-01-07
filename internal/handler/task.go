@@ -34,7 +34,7 @@ func (h *handler) CreateTask(w http.ResponseWriter, r *http.Request) {
 
 	id, err := h.use.CreateTask(r.Context(), userID, task)
 	if err != nil {
-		errorWrite(w, http.StatusBadRequest, err)
+		errorWrite(w, http.StatusInternalServerError, err)
 		return
 	}
 	res := &taskResponse{
@@ -42,6 +42,7 @@ func (h *handler) CreateTask(w http.ResponseWriter, r *http.Request) {
 		Message: "task created",
 	}
 	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(res)
 }
 
@@ -102,7 +103,13 @@ func (h *handler) FinishTask(w http.ResponseWriter, r *http.Request) {
 
 	err = h.use.CompleteTask(r.Context(), userID, uint(id))
 	if err != nil {
-		errorWrite(w, http.StatusBadRequest, err)
+		if errors.Is(err, domain.ErrWrongStatus) {
+			errorWrite(w, http.StatusBadRequest, err)
+		} else if errors.Is(err, domain.ErrNotFoundOrNotOwned) {
+			errorWrite(w, http.StatusNotFound, err)
+		} else {
+			errorWrite(w, http.StatusInternalServerError, err)
+		}
 		return
 	}
 
