@@ -28,7 +28,7 @@ func (db *todoRepo) RegisterUser(ctx context.Context, user *domain.User) (uint, 
 func (db *todoRepo) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
 	var user domain.User
 
-	query := `
+	const query = `
 		SELECT id, username, email, password_hash, created_at
 		FROM users
 		WHERE email = $1
