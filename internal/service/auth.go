@@ -2,23 +2,9 @@ package service
 
 import (
 	"context"
-	"log/slog"
 	"todo-list/internal/domain"
-	"todo-list/internal/repo"
 	"todo-list/pkg"
 )
-
-type Service struct {
-	logger slog.Logger
-	db     repo.ToDoRepoInterface
-}
-
-func NewService(logger slog.Logger, db repo.ToDoRepoInterface) *Service {
-	return &Service{
-		logger,
-		db,
-	}
-}
 
 func (s *Service) Register(ctx context.Context, user *domain.Register) (uint, error) {
 	hashPassword, err := pkg.HashPassword(user.Password)

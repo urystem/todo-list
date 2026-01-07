@@ -17,6 +17,3 @@ COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 WORKDIR /app
 
 COPY --from=builder /app/todo .
-
-
-

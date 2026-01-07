@@ -13,6 +13,8 @@ type handler struct {
 
 func NewHandler(use service.Service, secret string, ttl time.Duration) *handler {
 	return &handler{
-		use: use,
+		use:    use,
+		secret: secret,
+		ttl:    ttl,
 	}
 }

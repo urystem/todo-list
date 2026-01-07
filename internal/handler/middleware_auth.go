@@ -24,11 +24,11 @@ func JWTMiddleware(next http.Handler, ttl time.Duration, secretKey string) http.
 		tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
 		claims, err := pkg.VerifyJWT(tokenStr, secretKey)
 		if err != nil {
-			http.Error(w, "invalid token", http.StatusUnauthorized)
+			errorWrite(w, http.StatusUnauthorized, err)
 			return
 		}
 
-		ctx := context.WithValue(r.Context(), userCtxKey, claims.UserName)
+		ctx := context.WithValue(r.Context(), userCtxKey, claims.ID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

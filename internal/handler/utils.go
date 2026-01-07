@@ -36,6 +36,13 @@ func validateRegister(user *domain.Register) error {
 		return errors.New("username must be between 3 and 50 characters")
 	}
 
+	return validateLogin(&user.Login)
+}
+
+func validateLogin(user *domain.Login) error {
+	if user == nil {
+		return errors.New("user is nil")
+	}
 	// ===== Email =====
 	user.Email = strings.TrimSpace(user.Email)
 	if user.Email == "" {
@@ -50,6 +57,13 @@ func validateRegister(user *domain.Register) error {
 	if len(user.Password) < 6 {
 		return errors.New("password must be at least 6 characters")
 	}
+	return nil
+}
 
+func validateTask(task *domain.TaskReq) error {
+	task.Title = strings.TrimSpace(task.Title)
+	if task.Title == "" {
+		return errors.New("title is required")
+	}
 	return nil
 }

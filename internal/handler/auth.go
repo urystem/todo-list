@@ -32,7 +32,7 @@ func (h *handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := pkg.GenerateJWT(user.Username, h.secret, h.ttl)
+	token, err := pkg.GenerateJWT(id, user.Username, h.secret, h.ttl)
 	if err != nil {
 		errorWrite(w, http.StatusInternalServerError, err)
 		return
@@ -40,6 +40,39 @@ func (h *handler) Register(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	stu := &authResponse{
 		ID:    id,
+		Token: token,
+	}
+	json.NewEncoder(w).Encode(stu)
+}
+
+func (h *handler) Login(w http.ResponseWriter, r *http.Request) {
+	login := new(domain.Login)
+	err := json.NewDecoder(r.Body).Decode(login)
+	if err != nil {
+		errorWrite(w, http.StatusBadRequest, err)
+		return
+	}
+
+	err = validateLogin(login)
+	if err != nil {
+		errorWrite(w, http.StatusBadRequest, err)
+		return
+	}
+
+	user, err := h.use.Login(r.Context(), login)
+	if err != nil {
+		errorWrite(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	token, err := pkg.GenerateJWT(user.ID, user.Username, h.secret, h.ttl)
+	if err != nil {
+		errorWrite(w, http.StatusInternalServerError, err)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	stu := &authResponse{
+		ID:    user.ID,
 		Token: token,
 	}
 	json.NewEncoder(w).Encode(stu)
