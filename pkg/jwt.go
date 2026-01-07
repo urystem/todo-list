@@ -2,7 +2,6 @@ package pkg
 
 import (
 	"errors"
-	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -17,7 +16,6 @@ type Claims struct {
 // Создание токена
 func GenerateJWT(id uint, username string, secret string, exp time.Duration) (string, error) {
 	expirationTime := time.Now().Add(exp)
-	fmt.Println(exp)
 	claims := &Claims{
 		ID:       id,
 		UserName: username,
