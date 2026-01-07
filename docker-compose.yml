@@ -1,0 +1,47 @@
+services:
+  todo:
+    build: 
+      dockerfile: Dockerfile
+    ports:
+      - ${SERVER_PORT:-8080}:${SERVER_PORT:-8080}
+    environment:
+      DB_HOST: db
+    env_file:
+      - .env
+    entrypoint: ["/app/todo"]
+    depends_on:
+      - migrate
+  db:
+    image: postgres:alpine3.22
+    container_name: todoList_db
+    ports:
+      - ${DB_PORT:-5432}:5432
+    # volumes:
+    #   - pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${DB_USER:-todo_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-todo_pass}
+      POSTGRES_DB: ${DB_NAME:-todo_db}
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-todo_user} -d ${DB_NAME:-todo_db}" ]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    image: migrate/migrate
+    container_name: todo_migrate
+    volumes:
+      - ./migrations:/migrations
+    entrypoint:
+      [
+        "migrate",
+        "-path",
+        "/migrations",
+        "-database",
+        "postgres://${DB_USER:-todo_user}:${DB_PASSWORD:-todo_pass}@db:5432/${DB_NAME:-todo_db}?sslmode=disable",
+        "up"
+      ]
+    depends_on:
+      db:
+        condition: service_healthy

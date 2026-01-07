@@ -1,10 +1,17 @@
 package handler
 
+import (
+	"time"
+	"todo-list/internal/service"
+)
+
 type handler struct {
-	use any
+	ttl    time.Duration
+	secret string
+	use    service.Service
 }
 
-func NewHandler(use any) *handler {
+func NewHandler(use service.Service, secret string, ttl time.Duration) *handler {
 	return &handler{
 		use: use,
 	}

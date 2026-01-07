@@ -6,23 +6,24 @@ import (
 	"todo-list/internal/domain"
 )
 
-func (db *todoRepo) RegisterUser(ctx context.Context, user *domain.User) (uint, error) {
+func (db *todoRepo) RegisterUser(ctx context.Context, user *domain.Register) (uint, error) {
 
 	// Вставляем пользователя в базу
 	const query = `
 		INSERT INTO users (username, email, password_hash)
-		VALUES ($1, $2, $3, $4)
+		VALUES ($1, $2, $3)
 		RETURNING id
 	`
+	var id uint
 	err := db.pool.QueryRow(ctx, query,
 		user.Username,
 		user.Email,
 		user.Password,
-	).Scan(&user.ID)
+	).Scan(&id)
 	if err != nil {
 		return 0, err
 	}
-	return user.ID, nil
+	return id, nil
 }
 
 func (db *todoRepo) GetUserByEmail(ctx context.Context, email string) (*domain.User, error) {
