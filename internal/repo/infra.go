@@ -20,6 +20,7 @@ type ToDoRepoInterface interface {
 	GetTasksByUser(ctx context.Context, userID uint) ([]*domain.Task, error)
 	UpdateTaskStatus(ctx context.Context, userID, taskID uint, status string) error
 	DeleteTask(ctx context.Context, userID, taskID uint) error
+	CloseDB(ctx context.Context)
 }
 
 func NewRideRepo(ctx context.Context, cfg pkg.DatabaseCfg) (ToDoRepoInterface, error) {
@@ -38,4 +39,8 @@ func NewRideRepo(ctx context.Context, cfg pkg.DatabaseCfg) (ToDoRepoInterface, e
 	return &todoRepo{
 		pool: db,
 	}, db.Ping(ctx)
+}
+
+func (db *todoRepo) CloseDB(_ context.Context) {
+	db.pool.Close()
 }
