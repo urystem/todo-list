@@ -20,7 +20,7 @@ type JWTConfig struct {
 	SecretKey string        `env:"SECRET,required"`
 	TTL       time.Duration `env:"TTL" envDefault:"24h"` // время жизни, например (24ч)
 }
-
+	
 type DatabaseCfg struct {
 	Host     string `env:"HOST,required"`
 	Port     uint16 `env:"PORT" envDefault:"5432"`
