@@ -40,7 +40,11 @@ func main() {
 	mux.HandleFunc("POST /login", handler.Login)
 
 	mux.Handle("POST /task", middleware(http.HandlerFunc(handler.CreateTask), cfg.JWT.TTL, cfg.JWT.SecretKey))
-
+	mux.Handle("GET /tasks", middleware(http.HandlerFunc(handler.ListTasks), cfg.JWT.TTL, cfg.JWT.SecretKey))
+	mux.Handle("POST /tasks/{id}/start", middleware(http.HandlerFunc(handler.StartTask), cfg.JWT.TTL, cfg.JWT.SecretKey))
+	mux.Handle("POST /tasks/{id}/complete", middleware(http.HandlerFunc(handler.FinishTask), cfg.JWT.TTL, cfg.JWT.SecretKey))
+	mux.Handle("DELETE /tasks/{id}", middleware(http.HandlerFunc(handler.DeleteTask), cfg.JWT.TTL, cfg.JWT.SecretKey))
+	
 	logger.Info("start the server")
 	http.ListenAndServe(fmt.Sprintf(":%d", cfg.Server.Port), mux)
 	// server := http.Server{
